@@ -7,7 +7,7 @@ import { appointmentWhatsAppMessage, waMeLink } from '../domain/whatsapp'
 import { useStore } from '../store/AppStore'
 import { BookingSheet } from '../ui/BookingSheet'
 import { barberName, clientById, clientName } from '../ui/format'
-import { Button, Card, PageTitle, StatusPill } from '../ui/kit'
+import { Button, Card, Empty, PageTitle, StatusPill } from '../ui/kit'
 
 export function AgendaPage() {
   const { state, setAppointmentStatus, openComandaFromAppointment } = useStore()
@@ -155,7 +155,13 @@ export function AgendaPage() {
             </Card>
           )
         })}
-        {items.length === 0 ? <p className="text-sm text-muted">Nenhum horário neste recorte.</p> : null}
+        {items.length === 0 ? (
+          <Empty
+            title="Nenhum horário neste dia"
+            description="Toque em Novo para marcar o primeiro cliente. Nome e WhatsApp bastam."
+            action={<Button onClick={() => setBookOpen(true)}>Agendar primeiro cliente</Button>}
+          />
+        ) : null}
       </div>
 
       <BookingSheet open={bookOpen} onClose={() => setBookOpen(false)} presetYmd={ymd} />

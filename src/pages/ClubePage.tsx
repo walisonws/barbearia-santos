@@ -1,7 +1,8 @@
+import { Link } from 'react-router-dom'
 import { formatBRL } from '../domain/money'
 import { appointmentWhatsAppMessage, waMeLink } from '../domain/whatsapp'
 import { useStore } from '../store/AppStore'
-import { Button, Card, PageTitle } from '../ui/kit'
+import { Button, Card, Empty, PageTitle } from '../ui/kit'
 
 export function ClubePage() {
   const { state } = useStore()
@@ -17,6 +18,17 @@ export function ClubePage() {
         </Card>
       ))}
       <h2 className="font-display font-semibold">Assinantes</h2>
+      {state.clubSubscriptions.length === 0 ? (
+        <Empty
+          title="Nenhum assinante ainda"
+          description="Cadastre um cliente real e depois vincule o plano. Não há mensalistas de exemplo."
+          action={
+            <Link to="/clientes">
+              <Button>Cadastrar cliente</Button>
+            </Link>
+          }
+        />
+      ) : null}
       {state.clubSubscriptions.map((sub) => {
         const client = state.clients.find((c) => c.id === sub.clientId)
         const plan = state.clubPlans.find((p) => p.id === sub.planId)

@@ -53,9 +53,15 @@ function ClientesList() {
             setPhone('')
           }}
         >
-          Cadastrar
+          Cadastrar cliente
         </Button>
       </Card>
+      {state.clients.length === 0 ? (
+        <Empty
+          title="Nenhum cliente ainda"
+          description="Cadastre nome e WhatsApp. Depois o botão de mensagem abre só o número que você salvou."
+        />
+      ) : null}
       {filtered.map((client) => (
         <Link key={client.id} to={`/clientes/${client.id}`}>
           <Card className="mb-2">

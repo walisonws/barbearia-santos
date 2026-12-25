@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { closeComanda, refundComanda, updateOpenComanda } from './comanda'
-import { createSeedState } from '../store/seed'
+import { createTestState } from './testState'
 
 describe('comanda immutability and estorno', () => {
   it('closes with split payment, snapshots commission and blocks later edits', () => {
-    const state = createSeedState(new Date('2026-12-25T15:00:00.000Z'))
+    const state = createTestState()
     const closed = closeComanda(state, 'cmd_aberta_1', [
       { method: 'pix', amountCents: 4000 },
       { method: 'debito', amountCents: 3000 },
@@ -22,7 +22,7 @@ describe('comanda immutability and estorno', () => {
   })
 
   it('refunds with an audit record and never deletes the closed comanda', () => {
-    const state = createSeedState(new Date('2026-12-25T15:00:00.000Z'))
+    const state = createTestState()
     const refunded = refundComanda(state, 'cmd_hoje_1', 'Cliente pediu devolução', 'Walison')
     expect(refunded.ok).toBe(true)
     if (!refunded.ok) return
@@ -35,7 +35,7 @@ describe('comanda immutability and estorno', () => {
   })
 
   it('does not refund an open comanda', () => {
-    const state = createSeedState()
+    const state = createTestState()
     const result = refundComanda(state, 'cmd_aberta_1', 'teste', 'Walison')
     expect(result.ok).toBe(false)
   })

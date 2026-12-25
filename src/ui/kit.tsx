@@ -50,11 +50,20 @@ export function Textarea(props: TextareaHTMLAttributes<HTMLTextAreaElement>) {
   return <textarea className={`${fieldClass} min-h-24 py-3`} {...props} />
 }
 
-export function Empty({ title, action }: { title: string; action?: ReactNode }) {
+export function Empty({
+  title,
+  description,
+  action,
+}: {
+  title: string
+  description?: string
+  action?: ReactNode
+}) {
   return (
-    <div className="rounded-xl border border-dashed border-line px-4 py-10 text-center">
-      <p className="text-muted">{title}</p>
-      {action ? <div className="mt-4 flex justify-center">{action}</div> : null}
+    <div className="rounded-2xl border border-dashed border-line bg-card/70 px-5 py-10 text-center">
+      <p className="font-display text-lg font-semibold text-ink">{title}</p>
+      {description ? <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted">{description}</p> : null}
+      {action ? <div className="mt-5 flex justify-center">{action}</div> : null}
     </div>
   )
 }
@@ -74,7 +83,7 @@ export function Sheet({
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 md:items-center" onClick={onClose}>
       <div
-        className="max-h-[92vh] w-full overflow-y-auto rounded-t-2xl border border-line bg-card p-4 md:max-w-lg md:rounded-2xl"
+        className="safe-sheet max-h-[92vh] w-full overflow-y-auto rounded-t-2xl border border-line bg-card p-4 md:max-w-lg md:rounded-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-4 flex items-center justify-between gap-3">

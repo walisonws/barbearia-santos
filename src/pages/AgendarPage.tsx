@@ -53,7 +53,7 @@ export function AgendarPage() {
   }
 
   return (
-    <div className="mx-auto min-h-dvh max-w-lg bg-canvas px-4 py-6 text-ink">
+    <div className="safe-page mx-auto min-h-dvh max-w-lg bg-canvas px-4 text-ink">
       <p className="font-display text-sm text-gold">Barbearia Santos</p>
       <h1 className="font-display text-2xl font-bold">Agendar horário</h1>
       <p className="mt-1 text-sm text-muted">Sem cadastro. Só nome e WhatsApp.</p>
@@ -183,7 +183,7 @@ export function ReservaPage({ token }: { token: string }) {
   const appointment = state.appointments.find((a) => a.publicToken === token)
   if (!appointment) {
     return (
-      <div className="p-6 text-ink">
+      <div className="safe-page p-6 text-ink">
         <p>Reserva não encontrada.</p>
         <Link to="/agendar" className="text-gold">
           Agendar de novo
@@ -206,7 +206,7 @@ export function ReservaPage({ token }: { token: string }) {
   const href = client ? waMeLink(state.shop.whatsapp, message) : null
 
   return (
-    <div className="mx-auto min-h-dvh max-w-lg bg-canvas px-4 py-6 text-ink">
+    <div className="safe-page mx-auto min-h-dvh max-w-lg bg-canvas px-4 text-ink">
       <p className="text-gold">Barbearia Santos</p>
       <h1 className="font-display text-2xl font-bold">Horário confirmado</h1>
       <Card className="mt-4 space-y-1">

@@ -45,6 +45,21 @@ body {
   padding-bottom: calc(88px + env(safe-area-inset-bottom));
 }
 
+.safe-header {
+  padding-top: calc(12px + env(safe-area-inset-top, 0px));
+  padding-bottom: 12px;
+  background: color-mix(in srgb, var(--color-canvas) 92%, transparent);
+}
+
+.safe-page {
+  padding-top: calc(24px + env(safe-area-inset-top, 0px));
+  padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+}
+
+.safe-sheet {
+  padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+}
+
 @media (min-width: 768px) {
   .safe-bottom {
     padding-bottom: 24px;

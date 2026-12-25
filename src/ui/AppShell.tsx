@@ -80,10 +80,10 @@ export function AppShell() {
       </aside>
 
       <div className="md:pl-60">
-        <header className="sticky top-0 z-20 flex items-center justify-between border-b border-line bg-canvas/95 px-4 py-3 backdrop-blur md:hidden">
+        <header className="safe-header sticky top-0 z-20 flex items-center justify-between border-b border-line px-4 backdrop-blur-md md:hidden">
           <div>
             <p className="font-display text-base font-bold text-gold">Barbearia Santos</p>
-            <p className="text-xs text-muted">{state.demo ? 'Modo demonstração' : 'Operação'}</p>
+            <p className="text-xs text-muted">Operação</p>
           </div>
           <NavLink to="/agendar" className="min-h-12 rounded-xl border border-line px-3 text-sm leading-[48px] text-gold">
             Link cliente

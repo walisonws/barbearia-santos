@@ -7,7 +7,7 @@ import { createId } from '../domain/ids'
 import { nowIso } from '../domain/datetime'
 import { useStore } from '../store/AppStore'
 import { downloadText } from '../ui/format'
-import { Button, Card, Field, Input, PageTitle, Select } from '../ui/kit'
+import { Button, Card, Empty, Field, Input, PageTitle, Select } from '../ui/kit'
 
 export function FinanceiroPage() {
   const { state, saveExpense } = useStore()
@@ -37,6 +37,12 @@ export function FinanceiroPage() {
           </Button>
         ))}
       </div>
+      {comandas.length === 0 && expenses.length === 0 ? (
+        <Empty
+          title="Nenhuma movimentação neste período"
+          description="O faturamento aparece quando uma comanda é fechada. Saídas podem ser lançadas abaixo."
+        />
+      ) : null}
       <div className="grid grid-cols-2 gap-3">
         <Card>
           <p className="text-xs text-muted">Faturamento</p>

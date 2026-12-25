@@ -21,7 +21,7 @@ npm run build
 npm run preview
 ```
 
-Os dados ficam no aparelho (`localStorage`). Em **Configurações** dá para exportar/importar backup JSON, recarregar a demonstração ou limpar e começar zerado.
+Os dados ficam no aparelho (`localStorage`). O app começa zerado: sem clientes, horários ou telefones de exemplo. Em **Configurações** dá para exportar/importar backup JSON ou zerar os dados deste aparelho.
 
 ## GitHub Pages
 
