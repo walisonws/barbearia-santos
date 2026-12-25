@@ -5,7 +5,7 @@ import { downloadText, publicBookingUrl } from '../ui/format'
 import { Button, Card, Field, Input, PageTitle } from '../ui/kit'
 
 export function ConfigPage() {
-  const { state, saveShop, exportJson, importJson, resetDemo, clearDemo } = useStore()
+  const { state, saveShop, exportJson, importJson, resetAll } = useStore()
   const [shop, setShop] = useState(state.shop)
   const [qr, setQr] = useState('')
   const [message, setMessage] = useState<string | null>(null)
@@ -17,7 +17,7 @@ export function ConfigPage() {
 
   return (
     <div className="space-y-4">
-      <PageTitle title="Configurações" subtitle="Dados da casa, backup e demonstração" />
+      <PageTitle title="Configurações" subtitle="Dados da casa, backup e limpeza" />
       <Card className="space-y-2">
         <Field label="Nome">
           <Input value={shop.name} onChange={(e) => setShop({ ...shop, name: e.target.value })} />
@@ -73,17 +73,16 @@ export function ConfigPage() {
         </label>
       </Card>
       <Card className="space-y-2">
-        <Button variant="ghost" className="w-full" onClick={resetDemo}>
-          Recarregar dados de demonstração
-        </Button>
+        <p className="font-medium">Começar do zero</p>
+        <p className="text-sm text-muted">Apaga clientes, horários, comandas e saídas deste aparelho. Serviços e o barbeiro Walison Santos permanecem.</p>
         <Button
           variant="danger"
           className="w-full"
           onClick={() => {
-            if (confirm('Limpar dados de demonstração e começar zerado?')) clearDemo()
+            if (confirm('Apagar todos os dados deste aparelho e começar zerado?')) resetAll()
           }}
         >
-          Limpar dados de demonstração
+          Zerar dados deste aparelho
         </Button>
       </Card>
       {message ? <p className="text-sm text-gold">{message}</p> : null}

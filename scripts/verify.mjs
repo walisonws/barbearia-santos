@@ -6,6 +6,8 @@ const BASE = 'http://127.0.0.1:4173/barbearia-santos/'
 const ARTIFACTS = '/opt/cursor/artifacts'
 fs.mkdirSync(ARTIFACTS, { recursive: true })
 
+const FAKE_NAMES = ['João Pedro Almeida', 'Lucas Ferreira', 'Marcos Vinícius', 'Rafael Costa', 'Modo demonstração']
+
 function attachCollectors(page, bucket) {
   page.on('console', (msg) => {
     if (msg.type() === 'error') bucket.consoleErrors.push(msg.text())
@@ -30,6 +32,28 @@ async function shot(page, name) {
   return file
 }
 
+async function assertNoFakePeople(page) {
+  const body = await page.locator('body').innerText()
+  for (const name of FAKE_NAMES) {
+    if (body.includes(name)) throw new Error(`Fake demo content still visible: ${name}`)
+  }
+}
+
+async function storedCounts(page) {
+  return page.evaluate(() => {
+    const raw = localStorage.getItem('barbearia-santos:v1')
+    const state = raw ? JSON.parse(raw) : null
+    return {
+      clients: state?.clients?.length ?? -1,
+      appointments: state?.appointments?.length ?? -1,
+      comandas: state?.comandas?.length ?? -1,
+      demo: state?.demo ?? null,
+      shopWhatsapp: state?.shop?.whatsapp ?? null,
+      barberPhone: state?.barbers?.[0]?.phone ?? null,
+    }
+  })
+}
+
 async function runViewport(browser, viewport, label) {
   const context = await browser.newContext({ viewport, locale: 'pt-BR' })
   const page = await context.newPage()
@@ -38,12 +62,19 @@ async function runViewport(browser, viewport, label) {
 
   await page.goto(`${BASE}#/`, { waitUntil: 'networkidle' })
   await page.getByRole('heading', { name: 'Hoje' }).waitFor({ timeout: 15000 })
-  await page.getByText('Faturado hoje').first().waitFor()
+  await page.getByText('Sua agenda está pronta').waitFor()
+  await page.getByRole('button', { name: 'Agendar primeiro cliente' }).waitFor()
+  await assertNoFakePeople(page)
+  const initial = await storedCounts(page)
+  if (initial.clients !== 0 || initial.appointments !== 0 || initial.comandas !== 0 || initial.demo !== false) {
+    throw new Error(`${label} did not start clean: ${JSON.stringify(initial)}`)
+  }
   const dashOverflow = await overflow(page)
   await shot(page, `${label}_hoje.png`)
 
   await page.goto(`${BASE}#/agenda`, { waitUntil: 'networkidle' })
   await page.getByRole('heading', { name: 'Agenda' }).waitFor()
+  await page.getByText('Nenhum horário neste dia').waitFor()
   await shot(page, `${label}_agenda.png`)
 
   await page.getByRole('button', { name: 'Novo', exact: true }).click()
@@ -59,15 +90,18 @@ async function runViewport(browser, viewport, label) {
 
   await page.goto(`${BASE}#/caixa`, { waitUntil: 'networkidle' })
   await page.getByRole('heading', { name: 'Caixa' }).waitFor()
+  await page.getByText('Caixa zerado').waitFor()
   await shot(page, `${label}_caixa.png`)
-  await page.getByText('João Pedro Almeida').first().click()
+  await page.getByRole('button', { name: 'Abrir primeira comanda' }).click()
   await page.getByText('Pagamento dividido').waitFor()
+  await page.getByRole('button', { name: '+ Barba' }).first().click()
+  await page.getByRole('button', { name: '+ Sobrancelha' }).first().click()
   await page.getByRole('button', { name: 'PIX' }).click()
-  await page.getByPlaceholder('0,00').first().fill('40,00')
+  await page.getByPlaceholder('0,00').first().fill('20,00')
   await page.getByRole('button', { name: 'Adicionar parcela' }).click()
   await page.getByRole('button', { name: 'Dinheiro' }).click()
-  await page.getByPlaceholder('0,00').first().fill('30,00')
-  await page.getByPlaceholder('0,00').nth(1).fill('50,00')
+  await page.getByPlaceholder('0,00').first().fill('25,00')
+  await page.getByPlaceholder('0,00').nth(1).fill('30,00')
   await page.getByRole('button', { name: 'Adicionar parcela' }).click()
   await page.getByRole('button', { name: 'Fechar comanda' }).click()
   await page.getByText('Status: Fechada').waitFor({ timeout: 8000 })
@@ -79,11 +113,21 @@ async function runViewport(browser, viewport, label) {
 
   await page.goto(`${BASE}#/clientes`, { waitUntil: 'networkidle' })
   await page.getByRole('heading', { name: 'Clientes' }).waitFor()
+  await page.getByPlaceholder('Nome', { exact: true }).fill('Cliente Cadastro')
+  await page.getByPlaceholder('WhatsApp', { exact: true }).fill('85988115555')
+  await page.getByRole('button', { name: 'Cadastrar cliente' }).click()
+  await page.getByText('Cliente Cadastro').waitFor()
   await shot(page, `${label}_clientes.png`)
+
+  await page.goto(`${BASE}#/clube`, { waitUntil: 'networkidle' })
+  await page.getByRole('heading', { name: 'Clube do Corte' }).waitFor()
+  await page.getByText('Nenhum assinante ainda').waitFor()
+  await shot(page, `${label}_clube.png`)
 
   await page.goto(`${BASE}#/configuracoes`, { waitUntil: 'networkidle' })
   await page.getByRole('heading', { name: 'Configurações' }).waitFor()
   await page.getByText('Backup JSON').waitFor()
+  await assertNoFakePeople(page)
   await shot(page, `${label}_config.png`)
 
   await page.goto(`${BASE}#/agendar`, { waitUntil: 'networkidle' })
@@ -104,7 +148,7 @@ async function runViewport(browser, viewport, label) {
 
   const finalOverflow = await overflow(page)
   await context.close()
-  return { label, bucket, dashOverflow, finalOverflow }
+  return { label, bucket, dashOverflow, finalOverflow, initial }
 }
 
 const browser = await chromium.launch({ headless: true })

@@ -29,7 +29,8 @@ import type {
   Shop,
   TimeBlock,
 } from '../domain/types'
-import { createCleanState, createSeedState } from './seed'
+import { migrateLoadedState } from './migrate'
+import { createInitialState } from './seed'
 import { loadState, saveState } from './storage'
 
 interface StoreApi {
@@ -57,8 +58,7 @@ interface StoreApi {
   addBlock: (block: Omit<TimeBlock, 'id'>) => Result<true>
   exportJson: () => string
   importJson: (raw: string) => Result<true>
-  resetDemo: () => void
-  clearDemo: () => void
+  resetAll: () => void
 }
 
 const StoreContext = createContext<StoreApi | null>(null)
@@ -301,11 +301,10 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
           setError(parsed.error)
           return parsed
         }
-        setState(persist(parsed.value))
+        setState(persist(migrateLoadedState(parsed.value).state))
         return { ok: true, value: true }
       },
-      resetDemo: () => setState(persist(createSeedState())),
-      clearDemo: () => setState(persist(createCleanState())),
+      resetAll: () => setState(persist(createInitialState())),
     }
   }, [state, error, commit])
 

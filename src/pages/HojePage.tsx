@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { MessageCircle } from 'lucide-react'
 import { todayYmd, ymdInShop, hmInShop, daysBetweenYmd } from '../domain/datetime'
@@ -7,11 +8,13 @@ import { appointmentWhatsAppMessage, waMeLink } from '../domain/whatsapp'
 import { nextAction, STATUS_COLOR, STATUS_LABEL } from '../domain/status'
 import { useStore } from '../store/AppStore'
 import { barberName, clientById, clientName } from '../ui/format'
-import { Button, Card, PageTitle, StatusPill } from '../ui/kit'
+import { BookingSheet } from '../ui/BookingSheet'
+import { Button, Card, Empty, PageTitle, StatusPill } from '../ui/kit'
 
 export function HojePage() {
   const { state, setAppointmentStatus, openComandaFromAppointment } = useStore()
   const navigate = useNavigate()
+  const [bookOpen, setBookOpen] = useState(false)
   const today = todayYmd()
   const todays = state.appointments
     .filter((a) => ymdInShop(a.startsAt) === today)
@@ -26,12 +29,19 @@ export function HojePage() {
     if (!c.lastVisitAt) return false
     return daysBetweenYmd(ymdInShop(c.lastVisitAt), today) >= 21
   })
+  const firstRun = state.clients.length === 0 && state.appointments.length === 0
 
   return (
     <div className="space-y-4">
       <PageTitle title="Hoje" subtitle="Painel do dia na Barbearia Santos" />
 
-      {next ? (
+      {firstRun ? (
+        <Empty
+          title="Sua agenda está pronta"
+          description="Cadastre o primeiro cliente e marque o horário. Os serviços Corte, Barba, Corte + Barba e Sobrancelha já estão no catálogo."
+          action={<Button onClick={() => setBookOpen(true)}>Agendar primeiro cliente</Button>}
+        />
+      ) : next ? (
         <Card className="border-gold">
           <p className="text-xs uppercase tracking-wide text-gold">Próximo na cadeira</p>
           <div className="mt-2 flex items-start justify-between gap-3">
@@ -87,9 +97,11 @@ export function HojePage() {
           </div>
         </Card>
       ) : (
-        <Card>
-          <p className="text-muted">Nenhum horário pendente agora.</p>
-        </Card>
+        <Empty
+          title="Nenhum horário pendente agora"
+          description="Quando chegar o próximo cliente, o atendimento aparece aqui."
+          action={<Button onClick={() => setBookOpen(true)}>Novo agendamento</Button>}
+        />
       )}
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -123,56 +135,63 @@ export function HojePage() {
             Ver agenda
           </Link>
         </div>
-        <div className="space-y-2">
-          {todays.slice(0, 6).map((appointment) => (
-            <div key={appointment.id} className="flex items-center justify-between rounded-xl bg-elevated px-3 py-3">
-              <div>
-                <p className="font-medium">{clientName(state, appointment.clientId)}</p>
-                <p className="text-xs text-muted">
-                  {hmInShop(appointment.startsAt)} · {appointment.services.map((s) => s.name).join(', ')}
-                </p>
+        {todays.length === 0 ? (
+          <p className="text-sm text-muted">Nenhum horário marcado para hoje.</p>
+        ) : (
+          <div className="space-y-2">
+            {todays.slice(0, 6).map((appointment) => (
+              <div key={appointment.id} className="flex items-center justify-between rounded-xl bg-elevated px-3 py-3">
+                <div>
+                  <p className="font-medium">{clientName(state, appointment.clientId)}</p>
+                  <p className="text-xs text-muted">
+                    {hmInShop(appointment.startsAt)} · {appointment.services.map((s) => s.name).join(', ')}
+                  </p>
+                </div>
+                <StatusPill label={STATUS_LABEL[appointment.status]} color={STATUS_COLOR[appointment.status]} />
               </div>
-              <StatusPill label={STATUS_LABEL[appointment.status]} color={STATUS_COLOR[appointment.status]} />
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </Card>
 
-      <Card>
-        <h2 className="font-display font-semibold">Clientes sumidos</h2>
-        <p className="mt-1 text-sm text-muted">Sem visita há 21 dias ou mais.</p>
-        <div className="mt-3 space-y-2">
-          {inactive.map((client) => (
-            <div key={client.id} className="flex items-center justify-between gap-2 rounded-xl bg-elevated px-3 py-3">
-              <div>
-                <p className="font-medium">{client.name}</p>
-                <p className="text-xs text-muted">Última visita {client.lastVisitAt ? ymdInShop(client.lastVisitAt) : '—'}</p>
+      {inactive.length > 0 ? (
+        <Card>
+          <h2 className="font-display font-semibold">Clientes sumidos</h2>
+          <p className="mt-1 text-sm text-muted">Sem visita há 21 dias ou mais.</p>
+          <div className="mt-3 space-y-2">
+            {inactive.map((client) => (
+              <div key={client.id} className="flex items-center justify-between gap-2 rounded-xl bg-elevated px-3 py-3">
+                <div>
+                  <p className="font-medium">{client.name}</p>
+                  <p className="text-xs text-muted">Última visita {client.lastVisitAt ? ymdInShop(client.lastVisitAt) : '—'}</p>
+                </div>
+                <Button
+                  variant="goldline"
+                  onClick={() => {
+                    const href = waMeLink(
+                      client.phone,
+                      appointmentWhatsAppMessage({
+                        kind: 'retorno',
+                        clientName: client.name,
+                        shopName: state.shop.name,
+                        dateLabel: '',
+                        timeLabel: '',
+                        services: '',
+                        barberName: '',
+                      }),
+                    )
+                    if (href) window.open(href, '_blank')
+                  }}
+                >
+                  Convidar
+                </Button>
               </div>
-              <Button
-                variant="goldline"
-                onClick={() => {
-                  const href = waMeLink(
-                    client.phone,
-                    appointmentWhatsAppMessage({
-                      kind: 'retorno',
-                      clientName: client.name,
-                      shopName: state.shop.name,
-                      dateLabel: '',
-                      timeLabel: '',
-                      services: '',
-                      barberName: '',
-                    }),
-                  )
-                  if (href) window.open(href, '_blank')
-                }}
-              >
-                Convidar
-              </Button>
-            </div>
-          ))}
-          {inactive.length === 0 ? <p className="text-sm text-muted">Nenhum alerta de retenção.</p> : null}
-        </div>
-      </Card>
+            ))}
+          </div>
+        </Card>
+      ) : null}
+
+      <BookingSheet open={bookOpen} onClose={() => setBookOpen(false)} />
     </div>
   )
 }

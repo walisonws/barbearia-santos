@@ -58,7 +58,25 @@ function CaixaHome() {
         </Card>
       </div>
       <h2 className="font-display font-semibold">Abertas</h2>
-      {open.length === 0 ? <Empty title="Nenhuma comanda aberta." /> : null}
+      {open.length === 0 && closed.length === 0 ? (
+        <Empty
+          title="Caixa zerado"
+          description="Abra uma comanda de balcão ou finalize um atendimento na agenda para cobrar."
+          action={
+            <Button
+              onClick={() => {
+                const barberId = state.barbers.find((b) => b.active)?.id
+                if (!barberId) return
+                const result = openWalkInComanda(barberId)
+                if (result.ok) navigate(`/caixa/${result.value}`)
+              }}
+            >
+              Abrir primeira comanda
+            </Button>
+          }
+        />
+      ) : null}
+      {open.length === 0 && closed.length > 0 ? <Empty title="Nenhuma comanda aberta." /> : null}
       {open.map((comanda) => (
         <Link key={comanda.id} to={`/caixa/${comanda.id}`} className="block">
           <Card>
